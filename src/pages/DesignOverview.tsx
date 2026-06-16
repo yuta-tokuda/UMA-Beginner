@@ -231,12 +231,9 @@ const HorseSelectFrame = () => (
   <div className="flex flex-col h-full">
     <MiniStepBar current={4} />
     <div className="flex-1 p-2 flex flex-col overflow-hidden">
-      <div
-        className="bg-green-500 text-white rounded-lg px-2 py-1 mb-2 text-center"
-        style={{ fontSize: '8px' }}
-      >
+      <p className="font-bold text-slate-900 mb-2" style={{ fontSize: '11px' }}>
         複勝：1頭選んでください
-      </div>
+      </p>
       <div className="grid grid-cols-2 gap-1.5 flex-1">
         {[
           { num: '①', name: 'ディープ', odds: '1.2', selected: true },
@@ -246,7 +243,7 @@ const HorseSelectFrame = () => (
         ].map((h) => (
           <div
             key={h.num}
-            className={`border rounded-lg p-1.5 flex flex-col gap-0.5 ${h.selected ? 'border-green-400 bg-green-50' : 'border-slate-200'}`}
+            className={`border rounded-xl p-2 flex flex-col gap-0.5 ${h.selected ? 'border-green-400 bg-green-50' : 'border-slate-200'}`}
           >
             <div className="flex items-center justify-between">
               <span className="font-bold text-slate-700" style={{ fontSize: '9px' }}>
@@ -254,9 +251,14 @@ const HorseSelectFrame = () => (
               </span>
               {h.selected && <span className="text-green-500" style={{ fontSize: '9px' }}>✓</span>}
             </div>
-            <p className="text-slate-500 font-mono" style={{ fontSize: '7px' }}>
+            <p className="text-slate-500 font-mono mb-1" style={{ fontSize: '7px' }}>
               {h.odds}倍
             </p>
+            <div className="space-y-0.5">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-1 bg-slate-100 rounded-full" />
+              ))}
+            </div>
           </div>
         ))}
       </div>
