@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "📘 Notion 仕様書を確認"
+    url: "https://app.notion.com/p/366167d7e5ee80fba19bd9e0d0ec6b38?v=366167d7e5ee80f68a99000ce9259d16&source=copy_link"
+    about: "詳細仕様・画面遷移・データ定義などはNotionを参照してください"

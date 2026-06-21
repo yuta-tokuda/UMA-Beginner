@@ -1,0 +1,81 @@
+name: "🖼️ 画面単位の更新 (Screen/UI)"
+description: "特定の画面・コンポーネントの修正・改善（React開発向け）"
+title: "[Screen] "
+labels:
+  - "ui"
+  - "screen"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        画面単位で作業を分解するためのテンプレートです。
+
+  - type: dropdown
+    id: screen
+    attributes:
+      label: 対象画面
+      options:
+        - ホーム (/)
+        - レース選択 (/races)
+        - レース詳細 (/races/[id])
+        - 買い方選択 (/races/[id]/bet/type)
+        - 馬選択 (/races/[id]/bet/horses)
+        - 購入確認・結果 (/races/[id]/bet/result)
+        - その他
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目的
+      description: この画面で達成したいこと
+      placeholder: 例) 初心者が迷わず次アクションを選べる状態にする
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 対応範囲
+      description: このIssueでやること / やらないこと
+      placeholder: |
+        やる:
+        - UI実装
+        - 入力バリデーション
+
+        やらない:
+        - API連携
+        - 履歴画面の改修
+    validations:
+      required: true
+
+  - type: textarea
+    id: checklist
+    attributes:
+      label: タスク
+      description: 作業をチェックリストで記載
+      placeholder: |
+        - [ ] レイアウト作成
+        - [ ] 文言反映
+        - [ ] バリデーション実装
+        - [ ] テスト追加
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件（受け入れ条件）
+      placeholder: |
+        - 主要導線で画面遷移できる
+        - 表示崩れがない
+        - lint / typecheck / test / build が通る
+    validations:
+      required: true
+
+  - type: textarea
+    id: links
+    attributes:
+      label: 関連リンク
+      description: 仕様、モック、関連Issue/PR

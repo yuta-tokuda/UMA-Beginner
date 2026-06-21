@@ -1,0 +1,63 @@
+name: "✨ 新機能・機能改善 (Feature)"
+description: "新機能追加や既存機能の改善要望"
+title: "[Feature] "
+labels:
+  - "enhancement"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        追加したい機能や改善内容を記載してください。
+
+  - type: dropdown
+    id: screen
+    attributes:
+      label: 対象画面
+      description: どの画面に関する提案か選択してください
+      options:
+        - ホーム (/)
+        - レース選択 (/races)
+        - レース詳細 (/races/[id])
+        - 買い方選択 (/races/[id]/bet/type)
+        - 馬選択 (/races/[id]/bet/horses)
+        - 購入確認・結果 (/races/[id]/bet/result)
+        - 複数画面
+        - その他
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景・課題
+      description: いま何が困っているか
+      placeholder: 例) 初心者が買い方の違いを理解しづらい
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案内容
+      description: 追加・変更したい内容
+      placeholder: 例) 買い方選択画面に比較カードを追加する
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件（受け入れ条件）
+      description: できるだけ箇条書きで記載してください
+      placeholder: |
+        - 単勝/複勝/ワイドの違いが1画面で比較できる
+        - モバイル幅でも崩れない
+        - 主要導線のE2Eが通る
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
+      description: 参考情報、モック、関連Issueなど

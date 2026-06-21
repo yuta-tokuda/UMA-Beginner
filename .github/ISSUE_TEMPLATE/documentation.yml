@@ -1,0 +1,39 @@
+name: "📝 ドキュメント関連 (Documentation)"
+description: "README / JSONデータ / 仕様書 / コメントなどの更新"
+title: "[Docs] "
+labels:
+  - "documentation"
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 概要
+      description: どのドキュメントをどう直したいか
+      placeholder: 例) setup.md に Playwright 初回セットアップ手順を追記する
+    validations:
+      required: true
+
+  - type: textarea
+    id: reason
+    attributes:
+      label: 変更理由
+      description: なぜ必要か、現状の課題
+      placeholder: 例) 新規参加者がE2Eの初回実行で詰まりやすい
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      placeholder: |
+        - 対象ドキュメントに手順が追記されている
+        - 手順どおり実行して再現できる
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: 対象ファイル（任意）
+      placeholder: 例) docs/setup.md

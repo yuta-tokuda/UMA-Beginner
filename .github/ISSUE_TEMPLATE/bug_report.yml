@@ -1,0 +1,80 @@
+name: "🐛 バグ報告 (Bug)"
+description: "動作不具合やエラーの報告"
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        不具合内容をできるだけ具体的に記載してください。
+
+  - type: dropdown
+    id: screen
+    attributes:
+      label: 対象画面
+      description: 該当する画面を選択してください
+      options:
+        - ホーム (/)
+        - レース選択 (/races)
+        - レース詳細 (/races/[id])
+        - 買い方選択 (/races/[id]/bet/type)
+        - 馬選択 (/races/[id]/bet/horses)
+        - 購入確認・結果 (/races/[id]/bet/result)
+        - その他
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 概要
+      description: 何が起きたかを簡潔に記載してください
+      placeholder: 例) 馬を2頭選択しても次へ進めない
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する挙動
+      placeholder: 例) ワイド選択時に2頭選択後、次の画面に進める
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce_steps
+    attributes:
+      label: 再現手順
+      description: 番号付きで手順を書いてください
+      placeholder: |
+        1. /races/1/bet/type を開く
+        2. ワイドを選択
+        3. 馬を2頭選択
+        4. 「次へ」を押す
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 影響範囲
+      description: 回帰の可能性がある箇所があれば記載してください
+      placeholder: 例) ワイド時のみ再現。単勝/複勝は問題なし
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 実行環境
+      placeholder: |
+        - OS:
+        - Browser:
+        - Device:
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認項目
+      options:
+        - label: 同一手順で複数回再現することを確認した
+        - label: 既存Issueに同様の報告がないことを確認した
