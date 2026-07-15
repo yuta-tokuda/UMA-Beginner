@@ -17,7 +17,19 @@ describe("App routing", () => {
   it("shows the home page at /", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "ウマビギナー" })).toBeInTheDocument();
+    expect(screen.getByText("3分で馬券の買い方を体験できる！")).toBeInTheDocument();
+    expect(screen.getByText(/実際のお金は一切使いません/)).toBeInTheDocument();
+    expect(screen.getByText("¥10,000")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /今すぐ体験する/ })).toBeInTheDocument();
+  });
+
+  it("shows the three things a user can learn on the home page", () => {
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "この体験で学べること" })).toBeInTheDocument();
+    expect(screen.getByText("馬券の種類")).toBeInTheDocument();
+    expect(screen.getByText("馬の選び方")).toBeInTheDocument();
+    expect(screen.getByText("払い戻しの仕組み")).toBeInTheDocument();
   });
 
   it("navigates from home to the race list", async () => {
