@@ -150,6 +150,78 @@ export const races: Race[] = [
       },
     ],
   },
+  {
+    id: 'arima-kinen',
+    name: '有馬記念',
+    difficulty: 'normal',
+    distance: 2500,
+    surface: 'turf',
+    venue: '中山競馬場',
+    description: '古馬の王者を決める年末の大一番。ファン投票で選ばれた人気馬が集結します。',
+    highlights: '芝2500mの持久力コース。道中の駆け引きと最後の直線での踏ん張りが見どころ。',
+    horses: [
+      {
+        id: 'arima-kinen-1',
+        number: 1,
+        name: 'オルフェ',
+        tanshoOdds: 2.5,
+        fukushoOdds: 1.3,
+        stats: { speed: 4, stamina: 5, power: 4 },
+        description: '長距離戦を得意とする絶対的王者。',
+      },
+      {
+        id: 'arima-kinen-2',
+        number: 2,
+        name: 'ゴールド',
+        tanshoOdds: 6.0,
+        fukushoOdds: 2.2,
+        stats: { speed: 3, stamina: 4, power: 4 },
+        description: '安定感抜群のベテラン。',
+      },
+      {
+        id: 'arima-kinen-3',
+        number: 3,
+        name: 'キセキ',
+        tanshoOdds: 10.0,
+        fukushoOdds: 3.0,
+        stats: { speed: 3, stamina: 5, power: 3 },
+        description: '長丁場に強いスタミナ自慢。',
+      },
+      {
+        id: 'arima-kinen-4',
+        number: 4,
+        name: 'リスグラ',
+        tanshoOdds: 18.0,
+        fukushoOdds: 5.0,
+        stats: { speed: 4, stamina: 3, power: 3 },
+        description: '一瞬の切れ味に魅力がある伏兵。',
+      },
+    ],
+    wideOdds: [
+      { numbers: [1, 2], odds: 2.8 },
+      { numbers: [1, 3], odds: 4.2 },
+      { numbers: [2, 3], odds: 6.5 },
+    ],
+    results: [
+      {
+        id: 'arima-kinen-result-1',
+        finishOrder: [1, 3, 2, 4],
+        payouts: {
+          tansho: { horseNumbers: [1], payout: 250 },
+          fukusho: [
+            { horseNumbers: [1], payout: 130 },
+            { horseNumbers: [3], payout: 240 },
+            { horseNumbers: [2], payout: 190 },
+          ],
+          wide: [
+            { horseNumbers: [1, 3], payout: 420 },
+            { horseNumbers: [1, 2], payout: 280 },
+            { horseNumbers: [2, 3], payout: 650 },
+          ],
+        },
+      },
+    ],
+  },
 ];
 
 export const getRaceById = (raceId: string): Race | undefined =>

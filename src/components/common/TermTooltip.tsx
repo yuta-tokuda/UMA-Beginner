@@ -11,9 +11,12 @@ export const TermTooltip = ({ term, description, children }: Props) => (
   <Dialog.Root>
     <Dialog.Trigger asChild>
       {children ?? (
-        <span className="underline decoration-green-400 cursor-pointer">
+        <button
+          type="button"
+          className="underline decoration-green-400 cursor-pointer text-inherit font-inherit"
+        >
           {term}
-        </span>
+        </button>
       )}
     </Dialog.Trigger>
 

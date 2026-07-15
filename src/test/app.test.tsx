@@ -32,6 +32,29 @@ describe("App routing", () => {
     }
   });
 
+  it("shows a race link and highlights for every race on the race list page", () => {
+    window.history.pushState({}, "", "/races");
+
+    render(<App />);
+
+    expect(races.length).toBeGreaterThanOrEqual(3);
+    for (const race of races) {
+      expect(screen.getByRole("link", { name: new RegExp(race.name) })).toBeInTheDocument();
+      expect(screen.getByText(race.highlights)).toBeInTheDocument();
+    }
+  });
+
+  it("navigates from the race list back to home via the back link", async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, "", "/races");
+
+    render(<App />);
+
+    await user.click(screen.getByRole("link", { name: "ホームに戻る" }));
+
+    expect(screen.getByRole("heading", { name: "ウマビギナー" })).toBeInTheDocument();
+  });
+
   it("shows race details at /races/:raceId", () => {
     const [firstRace] = races;
     window.history.pushState({}, "", `/races/${firstRace.id}`);
@@ -40,6 +63,59 @@ describe("App routing", () => {
 
     expect(screen.getByRole("heading", { name: firstRace.name })).toBeInTheDocument();
     expect(screen.getByText(firstRace.description)).toBeInTheDocument();
+    expect(screen.getByText(firstRace.highlights)).toBeInTheDocument();
+  });
+
+  it("shows fukusho odds and simple stats for each horse on the race detail page", () => {
+    const [firstRace] = races;
+    window.history.pushState({}, "", `/races/${firstRace.id}`);
+
+    render(<App />);
+
+    expect(screen.getByRole("button", { name: "複勝" })).toBeInTheDocument();
+    for (const horse of firstRace.horses) {
+      expect(screen.getByText(horse.fukushoOdds.toFixed(1))).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("スピード").length).toBe(firstRace.horses.length);
+    expect(screen.getAllByText("スタミナ").length).toBe(firstRace.horses.length);
+    expect(screen.getAllByText("パワー").length).toBe(firstRace.horses.length);
+  });
+
+  it("shows a disabled next-step button on the race detail page", () => {
+    const [firstRace] = races;
+    window.history.pushState({}, "", `/races/${firstRace.id}`);
+
+    render(<App />);
+
+    expect(
+      screen.getByRole("button", { name: /買い方を決める（準備中）/ }),
+    ).toBeDisabled();
+  });
+
+  it("navigates from race details back to the race list via the back link", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    window.history.pushState({}, "", `/races/${firstRace.id}`);
+
+    render(<App />);
+
+    await user.click(screen.getByRole("link", { name: "レース一覧に戻る" }));
+
+    expect(screen.getByRole("heading", { name: "レースを選ぼう" })).toBeInTheDocument();
+  });
+
+  it("opens the term tooltip via a keyboard-accessible button on the race list page", async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, "", "/races");
+
+    render(<App />);
+
+    const trigger = screen.getByRole("button", { name: /馬場（ばば）/ });
+    await user.click(trigger);
+
+    expect(
+      screen.getByText(/レースを行うコースの種類です/),
+    ).toBeInTheDocument();
   });
 
   it("shows the race-not-found message for an unknown raceId", () => {
@@ -48,6 +124,7 @@ describe("App routing", () => {
     render(<App />);
 
     expect(screen.getByText("レースが見つかりませんでした。")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "レース一覧に戻る" })).toBeInTheDocument();
   });
 
   it("shows a not-found page for an unmatched route", () => {
