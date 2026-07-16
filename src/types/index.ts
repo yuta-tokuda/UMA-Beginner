@@ -13,6 +13,13 @@ export const BET_TYPE_HORSE_COUNT: Record<BetType, number> = {
   wide: 2,
 };
 
+/** BetType の短い表示名 */
+export const BET_TYPE_LABEL: Record<BetType, string> = {
+  tansho: '単勝',
+  fukusho: '複勝',
+  wide: 'ワイド',
+};
+
 /** 買い方の表示用メタ情報 */
 export interface BetTypeMeta {
   type: BetType;

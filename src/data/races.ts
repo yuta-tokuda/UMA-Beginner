@@ -2,8 +2,7 @@ import type { Race } from '@/types';
 
 // ─── レースデータ（固定モック） ───────────────────────────────────────────────
 // README「8. ダミーデータ方針」に基づく最小構成。
-// 買い方選択・馬選択以降の画面は本PRでは未実装のため、
-// horses / wideOdds / results はレース詳細表示に必要な範囲で用意している。
+// wideOdds は出走馬の全ペア（C(n,2)）を揃える。
 
 export const races: Race[] = [
   {
@@ -56,7 +55,10 @@ export const races: Race[] = [
     wideOdds: [
       { numbers: [1, 2], odds: 2.1 },
       { numbers: [1, 3], odds: 3.4 },
+      { numbers: [1, 4], odds: 6.5 },
       { numbers: [2, 3], odds: 5.8 },
+      { numbers: [2, 4], odds: 9.8 },
+      { numbers: [3, 4], odds: 12.5 },
     ],
     results: [
       {
@@ -69,6 +71,7 @@ export const races: Race[] = [
             { horseNumbers: [2], payout: 180 },
             { horseNumbers: [3], payout: 260 },
           ],
+          // 的中ワイドのみ（上位3頭の組み合わせ）。wideOdds の全ペアとは別物。
           wide: [
             { horseNumbers: [1, 2], payout: 210 },
             { horseNumbers: [1, 3], payout: 340 },
@@ -128,7 +131,10 @@ export const races: Race[] = [
     wideOdds: [
       { numbers: [1, 2], odds: 3.2 },
       { numbers: [1, 3], odds: 5.1 },
+      { numbers: [1, 4], odds: 8.5 },
       { numbers: [2, 3], odds: 7.6 },
+      { numbers: [2, 4], odds: 11.0 },
+      { numbers: [3, 4], odds: 15.0 },
     ],
     results: [
       {
@@ -141,10 +147,11 @@ export const races: Race[] = [
             { horseNumbers: [1], payout: 150 },
             { horseNumbers: [3], payout: 310 },
           ],
+          // finishOrder [2,1,3,4] → 的中は 1・2・3 の組み合わせ
           wide: [
             { horseNumbers: [1, 2], payout: 320 },
-            { horseNumbers: [2, 3], payout: 610 },
             { horseNumbers: [1, 3], payout: 510 },
+            { horseNumbers: [2, 3], payout: 610 },
           ],
         },
       },
@@ -200,7 +207,10 @@ export const races: Race[] = [
     wideOdds: [
       { numbers: [1, 2], odds: 2.8 },
       { numbers: [1, 3], odds: 4.2 },
+      { numbers: [1, 4], odds: 7.0 },
       { numbers: [2, 3], odds: 6.5 },
+      { numbers: [2, 4], odds: 10.5 },
+      { numbers: [3, 4], odds: 14.0 },
     ],
     results: [
       {
@@ -213,9 +223,10 @@ export const races: Race[] = [
             { horseNumbers: [3], payout: 240 },
             { horseNumbers: [2], payout: 190 },
           ],
+          // finishOrder [1,3,2,4] → 的中は 1・2・3 の組み合わせ
           wide: [
-            { horseNumbers: [1, 3], payout: 420 },
             { horseNumbers: [1, 2], payout: 280 },
+            { horseNumbers: [1, 3], payout: 420 },
             { horseNumbers: [2, 3], payout: 650 },
           ],
         },

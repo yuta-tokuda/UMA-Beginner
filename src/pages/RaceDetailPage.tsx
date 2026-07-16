@@ -3,29 +3,16 @@ import { Header } from '@/components/common/Header';
 import { StepProgressBar } from '@/components/common/StepProgressBar';
 import { BackLink } from '@/components/common/BackLink';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
+import { StatGauge } from '@/components/common/StatGauge';
 import { TermTooltip } from '@/components/common/TermTooltip';
 import { getRaceById } from '@/data/races';
 import { useBetStore } from '@/store/useBetStore';
-import type { FiveScale, Surface } from '@/types';
+import type { Surface } from '@/types';
 
 const SURFACE_LABEL: Record<Surface, string> = {
   turf: '芝',
   dirt: 'ダート',
 };
-
-const StatGauge = ({ label, value }: { label: string; value: FiveScale }) => (
-  <span className="inline-flex items-center gap-0.5">
-    <span className="text-slate-400">{label}</span>
-    <span aria-label={`${value} / 5`} className="tracking-tighter">
-      <span aria-hidden="true" className="text-green-500">
-        {'●'.repeat(value)}
-      </span>
-      <span aria-hidden="true" className="text-slate-200">
-        {'●'.repeat(5 - value)}
-      </span>
-    </span>
-  </span>
-);
 
 export const RaceDetailPage = () => {
   const navigate = useNavigate();
