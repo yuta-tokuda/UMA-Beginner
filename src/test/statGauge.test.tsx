@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { clampStatValue, StatGauge } from "@/components/common/StatGauge";
+import { StatGauge } from "@/components/common/StatGauge";
+import { clampStatValue } from "@/lib/clampStatValue";
 
 describe("clampStatValue", () => {
   it("keeps values within 0..5", () => {
