@@ -1,17 +1,19 @@
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Header } from '@/components/common/Header';
 import { StepProgressBar } from '@/components/common/StepProgressBar';
 import { BackLink } from '@/components/common/BackLink';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { TermTooltip } from '@/components/common/TermTooltip';
 import { getRaceById } from '@/data/races';
+import { useBetStore } from '@/store/useBetStore';
+import type { FiveScale, Surface } from '@/types';
 
-const SURFACE_LABEL: Record<string, string> = {
+const SURFACE_LABEL: Record<Surface, string> = {
   turf: '芝',
   dirt: 'ダート',
 };
 
-const StatGauge = ({ label, value }: { label: string; value: number }) => (
+const StatGauge = ({ label, value }: { label: string; value: FiveScale }) => (
   <span className="inline-flex items-center gap-0.5">
     <span className="text-slate-400">{label}</span>
     <span aria-label={`${value} / 5`} className="tracking-tighter">
@@ -26,8 +28,10 @@ const StatGauge = ({ label, value }: { label: string; value: number }) => (
 );
 
 export const RaceDetailPage = () => {
+  const navigate = useNavigate();
   const { raceId } = useParams<{ raceId: string }>();
   const race = raceId ? getRaceById(raceId) : undefined;
+  const setSelectedRaceId = useBetStore((state) => state.setSelectedRaceId);
 
   if (!race) {
     return (
@@ -93,11 +97,18 @@ export const RaceDetailPage = () => {
             </div>
           ))}
         </div>
-        <PrimaryButton disabled aria-describedby="next-step-note">
-          買い方を決める（準備中）→
+        <PrimaryButton
+          aria-describedby="next-step-note"
+          onClick={() => {
+            if (!raceId) return;
+            setSelectedRaceId(raceId);
+            navigate(`/races/${raceId}/bet/type`);
+          }}
+        >
+          買い方を決める →
         </PrimaryButton>
         <p id="next-step-note" className="text-xs text-slate-400 text-center mt-2">
-          この先のステップは現在準備中です。
+          次の画面で「単勝」「複勝」「ワイド」から選べます。
         </p>
       </main>
     </div>

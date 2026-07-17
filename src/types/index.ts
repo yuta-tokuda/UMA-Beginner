@@ -3,6 +3,9 @@
 /** 単勝・複勝・ワイド */
 export type BetType = 'tansho' | 'fukusho' | 'wide';
 
+/** 5段階評価（1=低, 5=高） */
+export type FiveScale = 1 | 2 | 3 | 4 | 5;
+
 /** BetType ごとの選択頭数 */
 export const BET_TYPE_HORSE_COUNT: Record<BetType, number> = {
   tansho: 1,
@@ -16,12 +19,10 @@ export interface BetTypeMeta {
   label: string;
   /** やさしい説明文 */
   description: string;
-  /** 必要な選択頭数 */
-  horseCount: number;
   /** 当てやすさ（1=難, 5=易） */
-  winEase: 1 | 2 | 3 | 4 | 5;
+  winEase: FiveScale;
   /** 配当期待度（1=低, 5=高） */
-  payoutLevel: 1 | 2 | 3 | 4 | 5;
+  payoutLevel: FiveScale;
 }
 
 // ─── レース ──────────────────────────────────────────────────────────────────
@@ -36,9 +37,9 @@ export type Surface = 'turf' | 'dirt';
 
 /** 馬の簡易指標（スマホ表示向けに 1〜5 の整数） */
 export interface HorseStats {
-  speed: 1 | 2 | 3 | 4 | 5;
-  stamina: 1 | 2 | 3 | 4 | 5;
-  power: 1 | 2 | 3 | 4 | 5;
+  speed: FiveScale;
+  stamina: FiveScale;
+  power: FiveScale;
 }
 
 export interface Horse {

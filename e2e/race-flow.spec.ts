@@ -14,9 +14,13 @@ test("selects a race from the list and views its details", async ({ page }) => {
   await expect(page.getByText("見どころ")).toBeVisible();
   await expect(page.getByRole("button", { name: "複勝" })).toBeVisible();
   await expect(page.getByText("スピード").first()).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /買い方を決める（準備中）/ }),
-  ).toBeDisabled();
+
+  await page.getByRole("button", { name: "買い方を決める →" }).click();
+  await expect(page.getByRole("heading", { name: "買い方を選ぼう" })).toBeVisible();
+  await expect(page.getByText("単勝（たんしょう）")).toBeVisible();
+  await expect(page.getByText("複勝（ふくしょう）")).toBeVisible();
+  await expect(page.getByText("ワイド")).toBeVisible();
+  await expect(page.getByRole("button", { name: "次へ：馬を選ぶ →" })).toBeDisabled();
 });
 
 test("navigates back from the race list to home and from race details to the race list", async ({
