@@ -7,14 +7,21 @@ type StatGaugeProps = {
   variant?: 'inline' | 'row';
 };
 
+/** 実行時の不正値でも RangeError にならないよう 0〜5 に収める */
+export const clampStatValue = (value: number) => {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(5, Math.max(0, Math.trunc(value)));
+};
+
 export const StatGauge = ({ label, value, variant = 'inline' }: StatGaugeProps) => {
+  const safeValue = clampStatValue(value);
   const dots = (
-    <span aria-label={`${label} ${value} / 5`} className="tracking-tighter">
+    <span aria-label={`${label} ${safeValue} / 5`} className="tracking-tighter">
       <span aria-hidden="true" className="text-green-500">
-        {'●'.repeat(value)}
+        {'●'.repeat(safeValue)}
       </span>
       <span aria-hidden="true" className="text-slate-200">
-        {'●'.repeat(5 - value)}
+        {'●'.repeat(5 - safeValue)}
       </span>
     </span>
   );
