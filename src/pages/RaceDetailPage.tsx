@@ -23,7 +23,7 @@ export const RaceDetailPage = () => {
   if (!race) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header balance={10000} />
+        <Header />
         <main className="flex-1 p-4">
           <BackLink to="/races">レース一覧に戻る</BackLink>
           <p className="text-sm text-slate-600 mt-3">レースが見つかりませんでした。</p>
@@ -34,7 +34,7 @@ export const RaceDetailPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header balance={10000} />
+      <Header />
       <StepProgressBar current={2} />
       <main className="flex-1 p-4">
         <BackLink to="/races">レース一覧に戻る</BackLink>

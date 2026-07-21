@@ -61,7 +61,7 @@ export const HorseSelectPage = () => {
   if (!race || !raceId) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header balance={10000} />
+        <Header />
         <main className="flex-1 p-4">
           <BackLink to="/races">レース一覧に戻る</BackLink>
           <p className="text-sm text-slate-600 mt-3">レースが見つかりませんでした。</p>
@@ -97,7 +97,7 @@ export const HorseSelectPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header balance={10000} />
+      <Header />
       <StepProgressBar current={4} />
       <main className="flex-1 p-4 flex flex-col">
         <BackLink to={`/races/${raceId}/bet/type`}>買い方選択に戻る</BackLink>

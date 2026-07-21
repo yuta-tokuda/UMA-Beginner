@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "@/app/App";
 import { races } from "@/data/races";
 import { findWideOdds } from "@/lib/betSelection";
+import { circledNumber } from "@/lib/circledNumber";
 import { useBetStore } from "@/store/useBetStore";
 
 const nameIncludes = (text: string) => (accessibleName: string) =>
@@ -11,13 +12,15 @@ const nameIncludes = (text: string) => (accessibleName: string) =>
 
 describe("App routing", () => {
   beforeEach(() => {
-    useBetStore.getState().clearBetSelection();
+    localStorage.removeItem("uma-beginner-bet");
+    useBetStore.getState().resetSession();
     window.history.pushState({}, "", "/");
   });
 
   afterEach(() => {
     cleanup();
-    useBetStore.getState().clearBetSelection();
+    localStorage.removeItem("uma-beginner-bet");
+    useBetStore.getState().resetSession();
     window.history.pushState({}, "", "/");
   });
 
@@ -265,10 +268,11 @@ describe("App routing", () => {
     await user.click(screen.getByRole("button", { name: "確認する →" }));
 
     expect(
-      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+      screen.getByRole("heading", { name: "購入内容の確認" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("複勝")).toBeInTheDocument();
     expect(
-      screen.getByText(`現在の選択: 複勝 / ${firstHorse.number}番${firstHorse.name}`),
+      screen.getByText(`${circledNumber(firstHorse.number)}${firstHorse.name}`),
     ).toBeInTheDocument();
   });
 
@@ -293,7 +297,7 @@ describe("App routing", () => {
     await user.click(screen.getByRole("button", { name: "確認する →" }));
 
     expect(
-      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+      screen.getByRole("heading", { name: "購入内容の確認" }),
     ).toBeInTheDocument();
     expect(useBetStore.getState().selectedHorseNumbers).toEqual([
       firstHorse.number,
@@ -301,12 +305,101 @@ describe("App routing", () => {
     ]);
     expect(
       screen.getByText(
-        `現在の選択: ワイド / ${firstHorse.number}番${firstHorse.name}・${secondHorse.number}番${secondHorse.name}`,
+        `${circledNumber(firstHorse.number)}${firstHorse.name}・${circledNumber(secondHorse.number)}${secondHorse.name}`,
       ),
     ).toBeInTheDocument();
   });
 
-  it("supports tansho selection through to the result placeholder", async () => {
+  it("purchases a ticket and shows the win result for fukusho favorite", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    const payout = firstRace.results[0]!.payouts.fukusho.find(
+      (entry) => entry.horseNumbers[0] === firstHorse.number,
+    )!.payout;
+
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+    await user.click(screen.getByRole("button", { name: "この内容で購入する" }));
+
+    expect(screen.getByRole("heading", { name: "当たり！" })).toBeInTheDocument();
+    expect(screen.getByText(`¥${payout.toLocaleString()}`)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "なぜ当たった？" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "ひとことアドバイス" })).toBeInTheDocument();
+    expect(useBetStore.getState().virtualBalance).toBe(10000 - 100 + payout);
+  });
+
+  it("navigates to horse select when choosing the same bet type again", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+    await user.click(screen.getByRole("button", { name: "この内容で購入する" }));
+    await user.click(screen.getByRole("button", { name: "もう一度同じ買い方" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "複勝：1頭選んでください" }),
+    ).toBeInTheDocument();
+  });
+
+  it("navigates to bet type when choosing another bet type", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+    await user.click(screen.getByRole("button", { name: "この内容で購入する" }));
+    await user.click(screen.getByRole("button", { name: "別の買い方で再挑戦" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "買い方を選ぼう" }),
+    ).toBeInTheDocument();
+  });
+
+  it("navigates to race list when choosing another race", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+    await user.click(screen.getByRole("button", { name: "この内容で購入する" }));
+    await user.click(screen.getByRole("button", { name: "別のレースへ" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "レースを選ぼう" }),
+    ).toBeInTheDocument();
+  });
+
+  it("supports tansho selection through to the confirmation page", async () => {
     const user = userEvent.setup();
     const [firstRace] = races;
     const [firstHorse] = firstRace.horses;
@@ -328,10 +421,10 @@ describe("App routing", () => {
     await user.click(screen.getByRole("button", { name: "確認する →" }));
 
     expect(
-      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+      screen.getByRole("heading", { name: "購入内容の確認" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(`現在の選択: 単勝 / ${firstHorse.number}番${firstHorse.name}`),
+      screen.getByText(`${circledNumber(firstHorse.number)}${firstHorse.name}`),
     ).toBeInTheDocument();
   });
 

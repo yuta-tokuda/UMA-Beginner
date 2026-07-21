@@ -58,10 +58,14 @@ test("selects a race from the list and views its details", async ({ page }) => {
   await expect(page.getByRole("button", { name: "確認する →" })).toBeEnabled();
 
   await page.getByRole("button", { name: "確認する →" }).click();
-  await expect(page.getByRole("heading", { name: "確認・結果（準備中）" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "購入内容の確認" })).toBeVisible();
   await expect(
-    page.getByText(`現在の選択: 複勝 / ${firstHorse.number}番${firstHorse.name}`),
+    page.getByText(`${circledNumber(firstHorse.number)}${firstHorse.name}`),
   ).toBeVisible();
+
+  await page.getByRole("button", { name: "この内容で購入する" }).click();
+  await expect(page.getByRole("heading", { name: "当たり！" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "なぜ当たった？" })).toBeVisible();
 });
 
 test("selects two horses for wide and shows pair odds", async ({ page }) => {
@@ -95,10 +99,10 @@ test("selects two horses for wide and shows pair odds", async ({ page }) => {
   await expect(page.getByRole("button", { name: "確認する →" })).toBeEnabled();
 
   await page.getByRole("button", { name: "確認する →" }).click();
-  await expect(page.getByRole("heading", { name: "確認・結果（準備中）" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "購入内容の確認" })).toBeVisible();
   await expect(
     page.getByText(
-      `現在の選択: ワイド / ${firstHorse.number}番${firstHorse.name}・${secondHorse.number}番${secondHorse.name}`,
+      `${circledNumber(firstHorse.number)}${firstHorse.name}・${circledNumber(secondHorse.number)}${secondHorse.name}`,
     ),
   ).toBeVisible();
 });

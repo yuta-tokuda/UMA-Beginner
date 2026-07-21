@@ -22,7 +22,7 @@ const SURFACE_LABEL: Record<string, string> = {
 
 export const RaceListPage = () => (
   <div className="min-h-screen flex flex-col">
-    <Header balance={10000} />
+    <Header />
     <StepProgressBar current={1} />
     <main className="flex-1 p-4">
       <BackLink to="/">ホームに戻る</BackLink>
