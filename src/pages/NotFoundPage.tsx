@@ -3,7 +3,7 @@ import { Header } from '@/components/common/Header';
 
 export const NotFoundPage = () => (
   <div className="min-h-screen flex flex-col">
-    <Header balance={10000} />
+    <Header />
     <main className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-4xl">🏇</p>
       <p className="text-sm text-slate-600">お探しのページが見つかりませんでした。</p>

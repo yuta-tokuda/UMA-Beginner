@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { races } from "@/data/races";
+import { INITIAL_VIRTUAL_BALANCE } from "@/lib/betResult";
 import { useBetStore } from "@/store/useBetStore";
 
 describe("useBetStore", () => {
   beforeEach(() => {
-    useBetStore.getState().clearBetSelection();
+    localStorage.removeItem("uma-beginner-bet");
+    useBetStore.getState().resetSession();
   });
 
   it("replaces the selection when maxCount is 1", () => {
@@ -74,5 +77,36 @@ describe("useBetStore", () => {
     store.setSelectedHorseNumbers([1, 1, 2, 3]);
 
     expect(useBetStore.getState().selectedHorseNumbers).toEqual([1, 2]);
+  });
+
+  it("places a bet, updates balance, and records history", () => {
+    const [race] = races;
+    const store = useBetStore.getState();
+    store.setSelectedRaceId(race.id);
+    store.setSelectedBetType("fukusho");
+    store.setSelectedHorseNumbers([1]);
+
+    const outcome = store.placeBet(race);
+    expect(outcome).toEqual({ ok: true });
+
+    const next = useBetStore.getState();
+    expect(next.result?.won).toBe(true);
+    expect(next.virtualBalance).toBe(
+      INITIAL_VIRTUAL_BALANCE - next.betAmount + (next.result?.payout ?? 0),
+    );
+    expect(next.history).toHaveLength(1);
+    expect(next.history[0]?.raceId).toBe(race.id);
+  });
+
+  it("rejects purchase when balance is insufficient", () => {
+    const [race] = races;
+    useBetStore.setState({ virtualBalance: 50 });
+    const store = useBetStore.getState();
+    store.setSelectedRaceId(race.id);
+    store.setSelectedBetType("tansho");
+    store.setSelectedHorseNumbers([1]);
+
+    expect(store.placeBet(race)).toEqual({ ok: false, reason: "insufficient" });
+    expect(useBetStore.getState().result).toBeNull();
   });
 });

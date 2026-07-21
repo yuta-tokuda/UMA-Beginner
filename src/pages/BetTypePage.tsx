@@ -62,7 +62,7 @@ export const BetTypePage = () => {
   if (!race || !raceId) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Header balance={10000} />
+        <Header />
         <main className="flex-1 p-4">
           <BackLink to="/races">レース一覧に戻る</BackLink>
           <p className="text-sm text-slate-600 mt-3">レースが見つかりませんでした。</p>
@@ -80,7 +80,7 @@ export const BetTypePage = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header balance={10000} />
+      <Header />
       <StepProgressBar current={3} />
       <main className="flex-1 p-4">
         <BackLink to={`/races/${raceId}`}>レース詳細に戻る</BackLink>
