@@ -3,7 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "@/app/App";
 import { races } from "@/data/races";
+import { findWideOdds } from "@/lib/betSelection";
 import { useBetStore } from "@/store/useBetStore";
+
+const nameIncludes = (text: string) => (accessibleName: string) =>
+  accessibleName.includes(text);
 
 describe("App routing", () => {
   beforeEach(() => {
@@ -43,7 +47,7 @@ describe("App routing", () => {
 
     expect(screen.getByRole("heading", { name: "レースを選ぼう" })).toBeInTheDocument();
     for (const race of races) {
-      expect(screen.getByRole("link", { name: new RegExp(race.name) })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: nameIncludes(race.name) })).toBeInTheDocument();
     }
   });
 
@@ -54,7 +58,7 @@ describe("App routing", () => {
 
     expect(races.length).toBeGreaterThanOrEqual(3);
     for (const race of races) {
-      expect(screen.getByRole("link", { name: new RegExp(race.name) })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: nameIncludes(race.name) })).toBeInTheDocument();
       expect(screen.getByText(race.highlights)).toBeInTheDocument();
     }
   });
@@ -132,14 +136,14 @@ describe("App routing", () => {
     window.history.pushState({}, "", "/races");
     render(<App />);
 
-    await user.click(screen.getByRole("link", { name: new RegExp(firstRace.name) }));
+    await user.click(screen.getByRole("link", { name: nameIncludes(firstRace.name) }));
     await user.click(screen.getByRole("button", { name: "買い方を決める →" }));
     await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
     expect(screen.getByRole("button", { name: "次へ：馬を選ぶ →" })).toBeEnabled();
 
     await user.click(screen.getByRole("link", { name: "レース詳細に戻る" }));
     await user.click(screen.getByRole("link", { name: "レース一覧に戻る" }));
-    await user.click(screen.getByRole("link", { name: new RegExp(secondRace.name) }));
+    await user.click(screen.getByRole("link", { name: nameIncludes(secondRace.name) }));
     await user.click(screen.getByRole("button", { name: "買い方を決める →" }));
 
     expect(screen.getByRole("button", { name: "次へ：馬を選ぶ →" })).toBeDisabled();
@@ -152,6 +156,253 @@ describe("App routing", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { name: "買い方を選ぼう" })).toBeInTheDocument();
+  });
+
+  it("redirects to bet type page when opening result without choosing bet type", () => {
+    const [firstRace] = races;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/result`);
+
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "買い方を選ぼう" })).toBeInTheDocument();
+  });
+
+  it("redirects to horse select when opening result without enough horses", () => {
+    const [firstRace] = races;
+    useBetStore.getState().setSelectedRaceId(firstRace.id);
+    useBetStore.getState().setSelectedBetType("wide");
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/result`);
+
+    render(<App />);
+
+    expect(
+      screen.getByRole("heading", { name: "ワイド：2頭選んでください" }),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects to horse select when result selection has invalid horse numbers", async () => {
+    const [firstRace] = races;
+    useBetStore.getState().setSelectedRaceId(firstRace.id);
+    useBetStore.getState().setSelectedBetType("fukusho");
+    useBetStore.setState({ selectedHorseNumbers: [999] });
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/result`);
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "複勝：1頭選んでください" }),
+    ).toBeInTheDocument();
+    expect(useBetStore.getState().selectedHorseNumbers).toEqual([]);
+  });
+
+  it("sanitizes invalid wide selection so horses stay selectable", async () => {
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    useBetStore.getState().setSelectedRaceId(firstRace.id);
+    useBetStore.getState().setSelectedBetType("wide");
+    useBetStore.setState({ selectedHorseNumbers: [999, 998] });
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/horses`);
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "ワイド：2頭選んでください" }),
+    ).toBeInTheDocument();
+
+    // 無効値が残っていても初回描画から実在馬は選択可能
+    const firstHorseButton = screen.getByRole("button", {
+      name: nameIncludes(firstHorse.name),
+    });
+    expect(firstHorseButton).toBeEnabled();
+
+    expect(useBetStore.getState().selectedHorseNumbers).toEqual([]);
+
+    await user.click(firstHorseButton);
+    expect(useBetStore.getState().selectedHorseNumbers).toEqual([firstHorse.number]);
+  });
+
+  it("redirects to horse select when result selection has duplicate horse numbers", async () => {
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    useBetStore.getState().setSelectedRaceId(firstRace.id);
+    useBetStore.getState().setSelectedBetType("wide");
+    useBetStore.setState({
+      selectedHorseNumbers: [firstHorse.number, firstHorse.number],
+    });
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/result`);
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "ワイド：2頭選んでください" }),
+    ).toBeInTheDocument();
+    // 重複は sanitize で1頭に正規化される
+    expect(useBetStore.getState().selectedHorseNumbers).toEqual([firstHorse.number]);
+  });
+
+  it("navigates to horse select and enables confirm after selecting required horses", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /複勝（ふくしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "複勝：1頭選んでください" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "確認する →" })).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+
+    expect(screen.getByRole("button", { name: "確認する →" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`現在の選択: 複勝 / ${firstHorse.number}番${firstHorse.name}`),
+    ).toBeInTheDocument();
+  });
+
+  it("syncs sanitized selection to the store before opening the result page", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse, secondHorse] = firstRace.horses;
+
+    useBetStore.getState().setSelectedRaceId(firstRace.id);
+    useBetStore.getState().setSelectedBetType("wide");
+    // 有効な2頭の後ろに無効値を混ぜ、確認前同期がないと結果画面で弾かれる状態を作る
+    useBetStore.setState({
+      selectedHorseNumbers: [firstHorse.number, secondHorse.number, 999],
+    });
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/horses`);
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("button", { name: "確認する →" }),
+    ).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+    ).toBeInTheDocument();
+    expect(useBetStore.getState().selectedHorseNumbers).toEqual([
+      firstHorse.number,
+      secondHorse.number,
+    ]);
+    expect(
+      screen.getByText(
+        `現在の選択: ワイド / ${firstHorse.number}番${firstHorse.name}・${secondHorse.number}番${secondHorse.name}`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("supports tansho selection through to the result placeholder", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /単勝（たんしょう）/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "単勝：1頭選んでください" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`${firstHorse.tanshoOdds.toFixed(1)}倍`)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    await user.click(screen.getByRole("button", { name: "確認する →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "確認・結果（準備中）" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`現在の選択: 単勝 / ${firstHorse.number}番${firstHorse.name}`),
+    ).toBeInTheDocument();
+  });
+
+  it("shows wide odds for the pair after selecting the first horse", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse, secondHorse, , fourthHorse] = firstRace.horses;
+    expect(fourthHorse).toBeDefined();
+    const pairOdds = findWideOdds(
+      firstRace.wideOdds,
+      firstHorse.number,
+      secondHorse.number,
+    );
+    const fourthPairOdds = findWideOdds(
+      firstRace.wideOdds,
+      firstHorse.number,
+      fourthHorse.number,
+    );
+    expect(pairOdds).toBeDefined();
+    expect(fourthPairOdds).toBeDefined();
+
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /^ワイド/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+
+    expect(screen.getByText("もう1頭選ぶ")).toBeInTheDocument();
+    expect(screen.getByText(`${pairOdds!.toFixed(1)}倍`)).toBeInTheDocument();
+    expect(screen.getByText(`${fourthPairOdds!.toFixed(1)}倍`)).toBeInTheDocument();
+  });
+
+  it("requires two horses for wide before enabling confirm", async () => {
+    const user = userEvent.setup();
+    const [firstRace] = races;
+    const [firstHorse, secondHorse] = firstRace.horses;
+    window.history.pushState({}, "", `/races/${firstRace.id}/bet/type`);
+
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /^ワイド/ }));
+    await user.click(screen.getByRole("button", { name: "次へ：馬を選ぶ →" }));
+
+    expect(
+      screen.getByRole("heading", { name: "ワイド：2頭選んでください" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(firstHorse.name) }),
+    );
+    expect(screen.getByRole("button", { name: "確認する →" })).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", { name: nameIncludes(secondHorse.name) }),
+    );
+    expect(screen.getByRole("button", { name: "確認する →" })).toBeEnabled();
+
+    const [, , thirdHorse] = firstRace.horses;
+    expect(thirdHorse).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: nameIncludes(thirdHorse.name) }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(/別の馬を選ぶには、先に選択を外してください/),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByText("もう1頭選ぶ")).toHaveLength(0);
+    expect(screen.getAllByText("選択解除で変更可").length).toBeGreaterThan(0);
   });
 
   it("navigates from race details back to the race list via the back link", async () => {
