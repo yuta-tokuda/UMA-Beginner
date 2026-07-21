@@ -33,7 +33,6 @@ export const BetResultPage = () => {
   const result = useBetStore((state) => state.result);
   const placeBet = useBetStore((state) => state.placeBet);
   const clearResult = useBetStore((state) => state.clearResult);
-  const clearBetSelection = useBetStore((state) => state.clearBetSelection);
   const setSelectedHorseNumbers = useBetStore(
     (state) => state.setSelectedHorseNumbers,
   );
@@ -50,29 +49,7 @@ export const BetResultPage = () => {
     );
   }
 
-  const activeBetType = selectedRaceId === raceId ? selectedBetType : null;
-  const requiredCount = activeBetType ? BET_TYPE_HORSE_COUNT[activeBetType] : 0;
-  const raceHorseNumbers = new Set(race.horses.map((horse) => horse.number));
-  const hasValidSelection =
-    !!activeBetType &&
-    isValidHorseSelection(selectedHorseNumbers, requiredCount, raceHorseNumbers);
-
-  if (!activeBetType) {
-    return <Navigate to={`/races/${raceId}/bet/type`} replace />;
-  }
-
-  if (!hasValidSelection) {
-    return <Navigate to={`/races/${raceId}/bet/horses`} replace />;
-  }
-
   const horseByNumber = new Map(race.horses.map((horse) => [horse.number, horse]));
-  const selectedHorses = selectedHorseNumbers.flatMap((n) => {
-    const horse = horseByNumber.get(n);
-    return horse ? [horse] : [];
-  });
-
-  const canAfford = virtualBalance >= betAmount;
-  const finishOrder = result?.appliedResult.finishOrder ?? [];
 
   const handlePurchase = () => {
     const outcome = placeBet(race);
@@ -81,35 +58,30 @@ export const BetResultPage = () => {
     }
   };
 
-  // ルートクリアを遷移後に遅延し、結果画面のガード <Navigate> が遷移先を上書きしないようにする
   const handleRetrySameBetType = () => {
     navigate(`/races/${raceId}/bet/horses`, { replace: true });
-    window.setTimeout(() => {
-      setSelectedHorseNumbers([]);
-      clearResult();
-    }, 0);
+    setSelectedHorseNumbers([]);
+    clearResult();
   };
 
   const handleRetryOtherBetType = () => {
     navigate(`/races/${raceId}/bet/type`, { replace: true });
-    window.setTimeout(() => {
-      useBetStore.setState({
-        selectedBetType: null,
-        selectedHorseNumbers: [],
-        result: null,
-      });
-    }, 0);
+    useBetStore.setState({
+      selectedBetType: null,
+      selectedHorseNumbers: [],
+      result: null,
+    });
   };
 
   const handleGoRaceList = () => {
+    // 状態クリアは RaceListPage のマウント時に行う（ここで clear するとガードが上書きする）
     navigate('/races', { replace: true });
-    window.setTimeout(() => {
-      clearBetSelection();
-    }, 0);
   };
 
+  // 購入済みの結果表示はガードより先に描画し、状態クリア時の <Navigate> 上書きを防ぐ
   if (result) {
     const profit = result.payout - betAmount;
+    const finishOrder = result.appliedResult.finishOrder;
 
     return (
       <div className="min-h-screen flex flex-col">
@@ -162,7 +134,8 @@ export const BetResultPage = () => {
                   const horse = horseByNumber.get(number);
                   return (
                     <li key={`${number}-${index}`}>
-                      {index + 1}着 {horse ? `${circledNumber(horse.number)}${horse.name}` : `${number}番`}
+                      {index + 1}着{' '}
+                      {horse ? `${circledNumber(horse.number)}${horse.name}` : `${number}番`}
                     </li>
                   );
                 })}
@@ -198,6 +171,26 @@ export const BetResultPage = () => {
     );
   }
 
+  const activeBetType = selectedRaceId === raceId ? selectedBetType : null;
+  const requiredCount = activeBetType ? BET_TYPE_HORSE_COUNT[activeBetType] : 0;
+  const raceHorseNumbers = new Set(race.horses.map((horse) => horse.number));
+  const hasValidSelection =
+    !!activeBetType &&
+    isValidHorseSelection(selectedHorseNumbers, requiredCount, raceHorseNumbers);
+
+  if (!activeBetType) {
+    return <Navigate to={`/races/${raceId}/bet/type`} replace />;
+  }
+
+  if (!hasValidSelection) {
+    return <Navigate to={`/races/${raceId}/bet/horses`} replace />;
+  }
+
+  const selectedHorses = selectedHorseNumbers.flatMap((n) => {
+    const horse = horseByNumber.get(n);
+    return horse ? [horse] : [];
+  });
+  const canAfford = virtualBalance >= betAmount;
   const balanceAfterPurchase = virtualBalance - betAmount;
 
   return (

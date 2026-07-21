@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/common/Header';
 import { StepProgressBar } from '@/components/common/StepProgressBar';
 import { BackLink } from '@/components/common/BackLink';
 import { TermTooltip } from '@/components/common/TermTooltip';
 import { races } from '@/data/races';
+import { useBetStore } from '@/store/useBetStore';
 
 const DIFFICULTY_LABEL: Record<string, string> = {
   easy: 'かんたん',
@@ -20,7 +22,14 @@ const SURFACE_LABEL: Record<string, string> = {
   dirt: 'ダート',
 };
 
-export const RaceListPage = () => (
+export const RaceListPage = () => {
+  const clearBetSelection = useBetStore((state) => state.clearBetSelection);
+
+  useEffect(() => {
+    clearBetSelection();
+  }, [clearBetSelection]);
+
+  return (
   <div className="min-h-screen flex flex-col">
     <Header />
     <StepProgressBar current={1} />
@@ -59,4 +68,5 @@ export const RaceListPage = () => (
       </ul>
     </main>
   </div>
-);
+  );
+};
