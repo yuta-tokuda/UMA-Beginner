@@ -85,9 +85,14 @@ const buildExplanation = ({
       : `${selected}は3着以内に入れませんでした。複勝は1〜3着なら的中です。着順: ${finish}`;
   }
 
-  return won
-    ? `${selected}の2頭とも3着以内。ワイドは順番不問なので的中です（払戻 ¥${payout.toLocaleString()}）。着順: ${finish}`
-    : `${selected}のうち、3着以内に入れなかった馬がいました。ワイドは2頭とも3着以内が必要です。着順: ${finish}`;
+  if (betType === 'wide') {
+    return won
+      ? `${selected}の2頭とも3着以内。ワイドは順番不問なので的中です（払戻 ¥${payout.toLocaleString()}）。着順: ${finish}`
+      : `${selected}のうち、3着以内に入れなかった馬がいました。ワイドは2頭とも3着以内が必要です。着順: ${finish}`;
+  }
+
+  const _exhaustive: never = betType;
+  throw new Error(`Unsupported bet type: ${_exhaustive}`);
 };
 
 /** 固定結果パターンに対して的中判定・払戻・解説を作る */
@@ -113,17 +118,28 @@ export const evaluateBet = ({
   let won = false;
   let payout = 0;
 
-  if (betType === 'tansho') {
-    const [picked] = selectedHorseNumbers;
-    won = picked === result.finishOrder[0];
-    payout = won ? result.payouts.tansho.payout : 0;
-  } else if (betType === 'fukusho') {
-    const [picked] = selectedHorseNumbers;
-    won = picked != null && topThree.includes(picked);
-    payout = won ? findPayout(result.payouts.fukusho, selectedHorseNumbers) : 0;
-  } else {
-    won = selectedHorseNumbers.every((n) => topThree.includes(n));
-    payout = won ? findPayout(result.payouts.wide, selectedHorseNumbers) : 0;
+  switch (betType) {
+    case 'tansho': {
+      const [picked] = selectedHorseNumbers;
+      won = picked === result.finishOrder[0];
+      payout = won ? result.payouts.tansho.payout : 0;
+      break;
+    }
+    case 'fukusho': {
+      const [picked] = selectedHorseNumbers;
+      won = picked != null && topThree.includes(picked);
+      payout = won ? findPayout(result.payouts.fukusho, selectedHorseNumbers) : 0;
+      break;
+    }
+    case 'wide': {
+      won = selectedHorseNumbers.every((n) => topThree.includes(n));
+      payout = won ? findPayout(result.payouts.wide, selectedHorseNumbers) : 0;
+      break;
+    }
+    default: {
+      const _exhaustive: never = betType;
+      throw new Error(`Unsupported bet type: ${_exhaustive}`);
+    }
   }
 
   return {

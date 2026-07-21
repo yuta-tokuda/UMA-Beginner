@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { evaluateBet } from "@/lib/betResult";
 import { races } from "@/data/races";
+import type { BetType } from "@/types";
 
 describe("evaluateBet", () => {
   const [race] = races;
@@ -71,5 +72,16 @@ describe("evaluateBet", () => {
 
     expect(evaluation.won).toBe(false);
     expect(evaluation.payout).toBe(0);
+  });
+
+  it("throws for an unsupported bet type at runtime", () => {
+    expect(() =>
+      evaluateBet({
+        race,
+        betType: "umaren" as BetType,
+        selectedHorseNumbers: [1],
+        appliedResult: result,
+      }),
+    ).toThrow("Unsupported bet type: umaren");
   });
 });
