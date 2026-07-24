@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { HomePage } from '@/pages/HomePage';
 import { RaceListPage } from '@/pages/RaceListPage';
@@ -18,5 +19,6 @@ export const App = () => (
       <Route path="/races/:raceId/bet/result" element={<BetResultPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    <Analytics />
   </BrowserRouter>
 );
